@@ -36,8 +36,8 @@ from plot_style import set_style
 
 set_style()
 
-df_stars = pd.read_pickle('data/training_set_giants.pkl')
-df_gaia_rvs = pd.read_pickle('data/test_set_KDTree_giants_rvs_fluxes.pkl')
+df_stars = pd.read_pickle('../../data/training_set_giants.pkl')
+df_gaia_rvs = pd.read_pickle('../../data/test_set_KDTree_giants_rvs_fluxes.pkl')
 
 n_all_stars = len(df_stars)
 #n_stars = 500  # number of simulated stars to generate in the train and test sets

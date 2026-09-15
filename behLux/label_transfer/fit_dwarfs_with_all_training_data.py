@@ -23,8 +23,8 @@ from plot_style import set_style
 set_style()
 
 
-df_stars = pd.read_pickle('data/training_set_dwarfs.pkl')
-df_gaia_rvs = pd.read_pickle('data/test_set_KDTree_dwarfs_rvs_fluxes.pkl')
+df_stars = pd.read_pickle('../../data/training_set_dwarfs.pkl')
+df_gaia_rvs = pd.read_pickle('../../data/test_set_KDTree_dwarfs_rvs_fluxes.pkl')
 
 # Make sure no training star falls in target set
 df_gaia_rvs = df_gaia_rvs[~df_gaia_rvs['source_id'].isin(df_stars['source_id'])].reset_index(drop=True)
@@ -222,7 +222,7 @@ df_output = pd.DataFrame(data_to_save, columns=labels)
 
 df_output['source_id'] = df_gaia_rvs['source_id']
 
-df_output.to_csv("data/dwarfs_predicted_trained_on_all_data.csv", index=False)
+df_output.to_csv("../../data/dwarfs_predicted_trained_on_all_data.csv", index=False)
 
 df_output['fe_mg'] = df_output['fe_h'] - df_output['mg_h']
  

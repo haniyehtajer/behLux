@@ -19,8 +19,8 @@ from plot_style import set_style
 set_style()
 
 
-df_stars = pd.read_pickle('data/training_set_giants.pkl')
-df_gaia_rvs = pd.read_pickle('data/test_set_KDTree_giants_rvs_fluxes.pkl')
+df_stars = pd.read_pickle('../../data/training_set_giants.pkl')
+df_gaia_rvs = pd.read_pickle('../../data/test_set_KDTree_giants_rvs_fluxes.pkl')
 
 # Make sure no training star falls in target set
 df_gaia_rvs = df_gaia_rvs[~df_gaia_rvs['source_id'].isin(df_stars['source_id'])].reset_index(drop=True)
@@ -282,7 +282,7 @@ per_star_df = pd.DataFrame(df_dict)
 
 # save test results
 
-per_star_df.to_csv("data/test_results_giants.csv", index=False)
+per_star_df.to_csv("../../data/test_results_giants.csv", index=False)
 
 plt.figure(figsize=(18, 10))
 
@@ -334,7 +334,7 @@ df_output = pd.DataFrame(data_to_save, columns=labels)
 
 df_output['source_id'] = df_gaia_rvs['source_id']
 
-df_output.to_csv("data/giants_predicted_no_mask.csv", index=False)
+df_output.to_csv("../../data/giants_predicted_no_mask.csv", index=False)
 
 df_output['fe_mg'] = df_output['fe_h'] - df_output['mg_h']
  

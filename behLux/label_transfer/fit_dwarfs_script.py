@@ -19,8 +19,8 @@ from plot_style import set_style
 set_style()
 
 
-df_stars = pd.read_pickle('data/training_set_dwarfs.pkl')
-df_gaia_rvs = pd.read_pickle('data/test_set_KDTree_dwarfs_rvs_fluxes.pkl')
+df_stars = pd.read_pickle('../../data/training_set_dwarfs.pkl')
+df_gaia_rvs = pd.read_pickle('../../data/test_set_KDTree_dwarfs_rvs_fluxes.pkl')
 
 n_all_stars = len(df_stars)
 #n_stars = 500  # number of simulated stars to generate in the train and test sets
@@ -279,7 +279,7 @@ per_star_df = pd.DataFrame(df_dict)
 
 # save test results
 
-per_star_df.to_csv("data/test_results_dwarfs.csv", index=False)
+per_star_df.to_csv("../../data/test_results_dwarfs.csv", index=False)
 
 plt.figure(figsize=(18, 10))
 
@@ -331,7 +331,7 @@ df_output = pd.DataFrame(data_to_save, columns=labels)
 
 df_output['source_id'] = df_gaia_rvs['source_id']
 
-df_output.to_csv("data/dwarfs_predicted_no_mask.csv", index=False)
+df_output.to_csv("../../data/dwarfs_predicted_no_mask.csv", index=False)
 
 df_output['fe_mg'] = df_output['fe_h'] - df_output['mg_h']
  
