@@ -51,7 +51,7 @@ mpl_pt_style = {"ls": "none", "ms": 2.0, "alpha": 0.4, "marker": "o", "color": "
 # for this config so results are directly comparable to the
 # "GenCannon_16_nocolor_noreweight" row in Predict-RVS-w-MWM's metrics table.
 # ---------------------------------------------------------------------------
-STAR_TYPE = "giants"  # "giants" or "dwarfs"
+STAR_TYPE = "dwarfs"  # "giants" or "dwarfs"
 LATENT_SIZE = 16
 NUM_STEPS = 5000  # steps_for(16, base=5000) = 5000 * ceil(16/32) = 5000
 LR = 4e-3
@@ -63,7 +63,7 @@ SPLIT_SEED = 42
 DATA_DIR = pathlib.Path(
     "/Users/honeyeah/Codes/behLux/data"
 )
-sdssv_file = DATA_DIR / "astraAllStarASPCAP-0.7.fits"
+sdssv_file = DATA_DIR / "astraAllStarASPCAP-1.0.0.fits"
 
 OUT_DIR = pathlib.Path(__file__).parent / "outputs"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -138,6 +138,7 @@ def load_rvs_arrays(star_type, data_dir=DATA_DIR):
         "labels": labels,
         "label_errs": label_errs,
         "star_mask": star_mask,
+        "source_id": tr["gaia_dr3_source_id"].to_numpy(),
     }
 
 
@@ -311,6 +312,7 @@ def main():
 
     arrays = load_rvs_arrays(STAR_TYPE)
     train_idx, test_idx = split_indices(arrays["star_mask"])
+    test_source_id = arrays["source_id"][test_idx]
     print(f"train={len(train_idx)} test={len(test_idx)}")
 
     data = make_pollux_data(arrays)
@@ -408,7 +410,8 @@ def main():
     print(metrics_df.T)
 
     # --- per-star test predictions ---
-    per_star = {"idx": test_idx}
+    per_star = {"idx": test_idx,
+                "source_id": test_source_id}
     for i, name in enumerate(LABEL_NAMES):
         per_star[f"{name}_true"] = test_true[:, i]
         per_star[f"{name}_pred"] = test_pred[:, i]
