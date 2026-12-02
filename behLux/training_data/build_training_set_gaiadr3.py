@@ -116,12 +116,12 @@ def impute_missing_labels(df, impute_cols, err_flag=9999):
 def build_giants(training_set):
     giants = training_set[(training_set["logg"] > 1.5) & (training_set["logg"] < 3.5)]
     giants = giants[giants["teff"] < 6500]
-    giants = giants[giants["e_fe_h"] < 0.1]
-    giants = giants[giants["e_mg_h"] < 0.1]
-    giants = giants[giants["e_si_h"] < 0.1]
-    giants = giants[giants["e_ni_h"] < 0.1]
-    giants = giants[giants["e_ca_h"] < 0.1]
-    giants = giants[giants["e_ce_h"] < 0.1]
+    #giants = giants[giants["e_fe_h"] < 0.1]
+    #giants = giants[giants["e_mg_h"] < 0.1]
+    #giants = giants[giants["e_si_h"] < 0.1]
+    #giants = giants[giants["e_ni_h"] < 0.1]
+    #giants = giants[giants["e_ca_h"] < 0.1]
+    #giants = giants[giants["e_ce_h"] < 0.1]
     print(f"number of giants left in the training set = {len(giants)}")
     return impute_missing_labels(giants, GIANT_IMPUTE_COLS)
 
@@ -129,11 +129,11 @@ def build_giants(training_set):
 def build_dwarfs(training_set):
     dwarfs = training_set[training_set["logg"] > 3.5]
     dwarfs = dwarfs[(dwarfs["teff"] < 6500) & (dwarfs["teff"] > 4500)]
-    dwarfs = dwarfs[dwarfs["e_fe_h"] < 0.1]
-    dwarfs = dwarfs[dwarfs["e_mg_h"] < 0.1]
-    dwarfs = dwarfs[dwarfs["e_si_h"] < 0.1]
-    dwarfs = dwarfs[dwarfs["e_ni_h"] < 0.1]
-    dwarfs = dwarfs[dwarfs["e_ca_h"] < 0.1]
+    #dwarfs = dwarfs[dwarfs["e_fe_h"] < 0.1]
+    #dwarfs = dwarfs[dwarfs["e_mg_h"] < 0.1]
+    #dwarfs = dwarfs[dwarfs["e_si_h"] < 0.1]
+    #dwarfs = dwarfs[dwarfs["e_ni_h"] < 0.1]
+    #dwarfs = dwarfs[dwarfs["e_ca_h"] < 0.1]
     print(f"number of dwarfs left in the training set = {len(dwarfs)}")
     return impute_missing_labels(dwarfs, DWARF_IMPUTE_COLS)
 
