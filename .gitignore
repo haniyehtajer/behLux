@@ -219,3 +219,6 @@ __marimo__/
 
 # Local data
 /data/
+
+# Large experiment training-data dumps
+/behLux/training_data/experiments/*.pkl
