@@ -11,6 +11,6 @@
 source ~/miniforge3/bin/activate
 conda activate behLux
 
-cd "$SLURM_SUBMIT_DIR"
+cd "$SLURM_SUBMIT_DIR/GaiaDR4"
 
 python -u fit_gencannon16_nocolor_noreweight_gaiadr4.py

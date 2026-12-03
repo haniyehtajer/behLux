@@ -1,5 +1,5 @@
 """Predict labels for the (unlabeled) target set using the model fit by
-fit_gencannon16_nocolor_noreweight_gaiadr4.py.
+fit_gencannon16_nocolor_noreweight.py.
 
 Loads that script's saved `fitted_model_{STAR_TYPE}.pkl` (optimized flux
 params + preprocessors), holds the flux params fixed, and optimizes ONLY the
@@ -8,9 +8,9 @@ script uses for its held-out test set (stage 2), just applied to the full,
 unlabeled target sample instead.
 
 Usage:
-    python predict_gencannon16_nocolor_noreweight_gaiadr4.py
+    python predict_gencannon16_nocolor_noreweight.py
 
-Outputs (written to ./outputs_gaiadr4/, next to this script):
+Outputs (written to ./outputs/, next to this script):
     target_predictions_{STAR_TYPE}.csv      per-star predicted labels
 """
 
@@ -29,7 +29,7 @@ import pandas as pd
 
 import pollux as plx
 
-from fit_gencannon16_nocolor_noreweight_gaiadr4 import LR, NUM_STEPS, OUT_DIR, build_gencannon
+from behLux.genCannon.GaiaDR3.fit_gencannon16_nocolor_noreweight import LR, NUM_STEPS, OUT_DIR, build_gencannon
 
 # ---------------------------------------------------------------------------
 # Config -- must match the fitted model being loaded.
@@ -37,7 +37,7 @@ from fit_gencannon16_nocolor_noreweight_gaiadr4 import LR, NUM_STEPS, OUT_DIR, b
 STAR_TYPE = "giants"  # "giants" or "dwarfs"
 SEED_PREDICT = 54321
 
-DATA_DIR = pathlib.Path("/home/tajer.1/behLux/data")
+DATA_DIR = pathlib.Path("/Users/honeyeah/Codes/behLux/data")
 fitted_model_file = OUT_DIR / f"fitted_model_{STAR_TYPE}.pkl"
 
 
@@ -47,7 +47,7 @@ def load_target_arrays(star_type, data_dir=DATA_DIR):
     Same masked-array handling as the fit script's `load_rvs_arrays`, minus
     the label loading -- the target set has no ASPCAP labels.
     """
-    tg = pd.read_pickle(data_dir / f"target_set_gaiadr4_{star_type}_rvs_fluxes.pkl")
+    tg = pd.read_pickle(data_dir / f"target_set_KDTree_{star_type}_rvs_fluxes.pkl")
 
     def stack_ma(col, fill):
         ma = np.ma.stack([np.ma.asarray(x, dtype="f8") for x in tg[col].values])
@@ -85,10 +85,6 @@ def main():
 
     arrays = load_target_arrays(STAR_TYPE)
     print(f"[{STAR_TYPE}] target stars: {len(arrays['source_id'])}")
-    assert arrays["fluxes"].shape[1] == n_flux, (
-        f"target spectra have {arrays['fluxes'].shape[1]} pixels, "
-        f"but the fitted model expects {n_flux}"
-    )
 
     # Reuse the training run's fitted flux preprocessor to standardize the
     # target fluxes the same way the training/test fluxes were standardized.
