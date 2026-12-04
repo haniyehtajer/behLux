@@ -4,6 +4,13 @@ Experiment variant: trained on training_subset_gaiadr4_luminaire_giants_uniform.
 (Luminaire giants, uniform in [M/H]), read straight from DATA_DIR -- generated on
 the cluster, not present in this local repo checkout.
 
+Unlike the ASPCAP-based variants, labels here are NOT looked up in a separate
+catalog: find_training_set_gaiadr4_luminaire_script.py already merges Luminaire
+RC9 labels onto the same rows as the RVS flux, under different names/error
+convention than ASPCAP -- teff/logg/m_h/alpha_m (not m_h_atm/alpha_m_atm), with
+errors as "{name}_err" (not "e_{name}"), and the star id as "source_id" (not
+"gaia_dr3_source_id"). There is no separate FITS label file to join against.
+
 Standalone, single-config script -- the "GenCannon_16_nocolor_noreweight" run
 from Predict-RVS-w-MWM.py, pulled out of the multi-config grid search into its
 own flat script (same data loading / preprocessing / model-building logic,
@@ -36,7 +43,6 @@ import numpy as np
 import numpyro
 import numpyro.distributions as dist
 import pandas as pd
-from astropy.io import fits
 
 import pollux as plx
 from pollux.models.transforms import (
@@ -66,7 +72,6 @@ SPLIT_SEED = 42
 DATA_DIR = pathlib.Path(
     "/home/tajer.1/behLux/data"
 )
-sdssv_file = DATA_DIR / "astraAllStarASPCAP-1.0.0.fits"
 
 OUT_DIR = pathlib.Path(__file__).parent / "outputs_gaiadr4_half_half_luminaire_uniform"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -74,42 +79,21 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 LABELS = {
     "teff": r"$T_{\rm eff}$",
     "logg": r"$\log g$",
-    "m_h_atm": "[M/H]",
-    "alpha_m_atm": r"[$\alpha$/M]",
+    "m_h": "[M/H]",
+    "alpha_m": r"[$\alpha$/M]",
 }
 LABEL_NAMES = list(LABELS.keys())
 
 
 # ---------------------------------------------------------------------------
-# Data loading (same as Predict-RVS-w-MWM.py)
+# Data loading -- Luminaire RC9 labels, already merged onto the flux rows by
+# find_training_set_gaiadr4_luminaire_script.py (no separate FITS join here).
 # ---------------------------------------------------------------------------
-def load_astra_labels(gaia_ids, astra_file=sdssv_file):
-    """Load label data from SDSS-V, matched to gaia and de-duplicated (pick best SNR)"""
-    cols = ["gaia_dr3_source_id", "snr"] + LABEL_NAMES + [f"e_{n}" for n in LABEL_NAMES]
-    d = fits.open(astra_file, memmap=True)[2].data
-    adf = pd.DataFrame(
-        {
-            c: np.asarray(d[c]).astype("i8" if c == "gaia_dr3_source_id" else "f8")
-            for c in cols
-        }
-    )
-    adf = adf[adf["gaia_dr3_source_id"] > 0]
-    adf = adf.sort_values("snr", ascending=False).drop_duplicates("gaia_dr3_source_id")
-    adf = adf.set_index("gaia_dr3_source_id").reindex(np.asarray(gaia_ids))
-    labels = adf[LABEL_NAMES].to_numpy("f8")
-    label_errs = adf[[f"e_{n}" for n in LABEL_NAMES]].to_numpy("f8")
-    return labels, label_errs
-
-
 def load_rvs_arrays(star_type, data_dir=DATA_DIR):
-    """Load Haniyeh's labeled RVS sample for giants/dwarfs.
+    """Load the Luminaire-labeled RVS sample for giants (uniform-in-[M/H] subset).
 
-    star_mask = label_mask only (valid, finite, well-behaved ASPCAP labels).
+    star_mask = label_mask only (valid, finite, well-behaved Luminaire labels).
     No color/photometry requirement, since this model never sees color data.
-    NOTE: this is a different (slightly larger) star_mask than the grid
-    search's `label_mask & color_mask`, so results here are NOT directly
-    comparable to the "GenCannon_16_nocolor_noreweight" row already computed
-    in Predict-RVS-w-MWM.py's metrics table.
     """
     data_dir = pathlib.Path(data_dir)
     tr = pd.read_pickle(data_dir / "training_subset_gaiadr4_luminaire_giants_uniform.pkl")
@@ -125,13 +109,14 @@ def load_rvs_arrays(star_type, data_dir=DATA_DIR):
     fluxes[bad] = 1.0
     fluxes_err[~np.isfinite(fluxes_err) | (fluxes_err <= 0) | bad] = 1e3
 
-    labels, label_errs = load_astra_labels(tr["gaia_dr3_source_id"].values)
+    labels = tr[LABEL_NAMES].to_numpy("f8")
+    label_errs = tr[[f"{n}_err" for n in LABEL_NAMES]].to_numpy("f8")
 
     star_mask = (
         np.isfinite(labels).all(1)
         & np.isfinite(label_errs).all(1)
         & (label_errs > 0).all(1)
-        & (label_errs < 100).all(1)  # drop 9999-style filled values
+        & (label_errs < 100).all(1)  # drop 1e9-style filled values
     )
     print(f"[{star_type}] total stars: {len(tr)}, valid labels: {star_mask.sum()}")
     return {
@@ -141,7 +126,7 @@ def load_rvs_arrays(star_type, data_dir=DATA_DIR):
         "labels": labels,
         "label_errs": label_errs,
         "star_mask": star_mask,
-        "source_id": tr["gaia_dr3_source_id"].to_numpy(),
+        "source_id": tr["source_id"].to_numpy(),
     }
 
 
