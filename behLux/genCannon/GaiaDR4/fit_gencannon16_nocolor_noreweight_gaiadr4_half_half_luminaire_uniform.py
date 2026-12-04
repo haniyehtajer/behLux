@@ -273,7 +273,7 @@ def make_predicted_vs_true_plot(pred, true, label_names=LABEL_NAMES, title=None)
         ax.plot(t, p, **mpl_pt_style)
         ax.axline((lo, lo), slope=1, color="tab:green", zorder=-100)
         ax.set(
-            xlabel=f"ASPCAP {label_names[i]}",
+            xlabel=f"Luminaire {label_names[i]}",
             ylabel=f"Predicted {label_names[i]}",
             xlim=lim,
             ylim=lim,
