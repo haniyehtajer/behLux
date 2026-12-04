@@ -5,7 +5,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=128G
-#SBATCH --time=48:00:00
+#SBATCH --time=72:00:00
 #SBATCH --output=gencannon_giants_half_half_luminaire_all_%j.log
 
 source ~/miniforge3/bin/activate
