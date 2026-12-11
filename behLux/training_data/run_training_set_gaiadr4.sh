@@ -13,4 +13,4 @@ conda activate behLux
 
 cd "$SLURM_SUBMIT_DIR"
 
-python -u training_set_gaiadr4.py
+python -u find_training_set_gaiadr4_script.py

@@ -42,9 +42,9 @@ plt.rcParams['text.usetex'] = False
 
 filename_path = '../../data/astraAllStarASPCAP-1.0.0.fits'
 
-label_cols = ['teff', 'logg','m_h_atm', 'alpha_m_atm']
+label_cols = ['teff', 'logg','m_h_atm', 'alpha_m_atm', 'n_m_atm']
 
-keep_cols = ['snr', 'gaia_dr3_source_id']
+keep_cols = ['snr', 'gaia_dr3_source_id', 'g_mag', 'rp_mag', 'plx']
 keep_cols += [
     col
     for p in label_cols
@@ -97,9 +97,8 @@ print("number of unique gaia ids = ", df_sdss5['source_id'].nunique())
 #
 # 3. Select ones with low errors on metallicities in all elements used for giants
 
-giants_label_names = ['source_id', 'teff', 'e_teff', 'logg', 'e_logg', 'm_h_atm', 'e_m_h_atm', 'alpha_m_atm', 'e_alpha_m_atm']
 
-training_giants = df_sdss5[(df_sdss5['logg'] > 1.5) & (df_sdss5['logg'] < 3.5)]
+training_giants = df_sdss5[(df_sdss5['logg'] > 0.5) & (df_sdss5['logg'] < 3.5)]
 training_giants = training_giants[(training_giants['teff'] < 6500)]
 
 print("number of giants left in the training set = ", len(training_giants))
@@ -116,7 +115,6 @@ print(list(training_giants.columns))
 #
 # 3. Select ones with low errors on metallicities in all elements used for dwarfs
 
-dwarfs_label_names = ['source_id', 'teff', 'e_teff', 'logg', 'e_logg', 'm_h_atm', 'e_m_h_atm', 'alpha_m_atm', 'e_alpha_m_atm']
 
 training_dwarfs = df_sdss5[(df_sdss5['logg'] > 3.5)]
 training_dwarfs = training_dwarfs[(training_dwarfs['teff'] < 6500) & (training_dwarfs['teff'] > 4500)]
@@ -146,14 +144,16 @@ training_dwarfs['source_id'] = training_dwarfs['source_id'].astype(np.int64)
 
 giants_in_gaia = np.isin(training_giants['source_id'].values, gaia_ids)
 giants_rows = np.searchsorted(gaia_ids, training_giants['source_id'].values[giants_in_gaia])
-giants_rows = giants_rows[gaia_snr[giants_rows] > 100]
+#giants_rows = giants_rows[gaia_snr[giants_rows] > 100]
 
 dwarfs_in_gaia = np.isin(training_dwarfs['source_id'].values, gaia_ids)
 dwarfs_rows = np.searchsorted(gaia_ids, training_dwarfs['source_id'].values[dwarfs_in_gaia])
-dwarfs_rows = dwarfs_rows[gaia_snr[dwarfs_rows] > 100]
+#dwarfs_rows = dwarfs_rows[gaia_snr[dwarfs_rows] > 100]
 
-print("number of giants with dr4 snr > 100 = ", len(giants_rows))
-print("number of dwarfs with dr4 snr > 100 = ", len(dwarfs_rows))
+#print("number of giants with dr4 snr > 100 = ", len(giants_rows))
+#print("number of dwarfs with dr4 snr > 100 = ", len(dwarfs_rows))
+print("number of cross matched giants with NO SNR CUT = ", len(giants_rows))
+print("number of cross matched dwarfs with NO SNR CUT = ", len(dwarfs_rows))
 
 all_rows = np.union1d(giants_rows, dwarfs_rows)
 
@@ -189,13 +189,12 @@ training_rvs_df = pd.DataFrame({
     'flux_error': list(flux_error_selected),
 })
 
-training_rvs_df.head()
-
 eg_star = training_rvs_df.iloc[0]
 
-plt.plot(lambdas, eg_star['flux'])
-plt.xlabel('Wavelength [nm]', fontsize=20)
-plt.ylabel('Flux', fontsize=20)
+#plt.plot(lambdas, eg_star['flux'])
+#plt.xlabel('Wavelength [nm]', fontsize=20)
+#plt.ylabel('Flux', fontsize=20)
+#plt.savefig("example_star.png", dpi=300)
 
 training_giants = training_giants.merge(training_rvs_df, on='source_id', how='inner')
 training_dwarfs = training_dwarfs.merge(training_rvs_df, on='source_id', how='inner')
