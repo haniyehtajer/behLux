@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=gencannon_giants_opt_10k_uniform_2D_smaller_bins
-#SBATCH --partition=batch
+#SBATCH --partition=ast
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
