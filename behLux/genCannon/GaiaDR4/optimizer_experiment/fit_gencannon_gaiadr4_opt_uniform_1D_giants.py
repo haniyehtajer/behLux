@@ -69,9 +69,9 @@ mpl_pt_style = {"ls": "none", "ms": 2.0, "alpha": 0.4, "marker": "o", "color": "
 # ---------------------------------------------------------------------------
 STAR_TYPE = "giants"  # "giants" or "dwarfs"
 LATENT_SIZE = 16
-MAX_CYCLES_WARM = 8
-MAX_CYCLES_MAIN = 64
-MAX_CYCLES_TEST = 64
+MAX_CYCLES_WARM = 16
+MAX_CYCLES_MAIN = 128
+MAX_CYCLES_TEST = 128
 SEED_TRAIN = 42
 SEED_TEST = 12345
 SPLIT_SEED = 42

@@ -1,12 +1,13 @@
 #!/bin/bash
 #SBATCH --job-name=gencannon_giants_opt_uniform_1D
-#SBATCH --partition=batch
+#SBATCH --partition=ast
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=128G
 #SBATCH --time=48:00:00
 #SBATCH --output=gencannon_giants_opt_uniform_1D_%j.log
+
 
 source ~/miniforge3/bin/activate
 conda activate behLux
