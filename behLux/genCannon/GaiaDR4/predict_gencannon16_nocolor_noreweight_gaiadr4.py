@@ -29,7 +29,7 @@ import pandas as pd
 
 import pollux as plx
 
-from behLux.genCannon.GaiaDR4.fit_gencannon16_nocolor_noreweight_gaiadr4 import LR, NUM_STEPS, OUT_DIR, build_gencannon
+from behLux.genCannon.GaiaDR4.giants_training_set_experiments_scripts.fit_gencannon16_nocolor_noreweight_gaiadr4 import LR, NUM_STEPS, OUT_DIR, build_gencannon
 
 # ---------------------------------------------------------------------------
 # Config -- must match the fitted model being loaded.
